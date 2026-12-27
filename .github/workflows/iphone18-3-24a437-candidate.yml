@@ -1,4 +1,5 @@
 name: iPhone18,3 24A437 candidate build
+# Candidate branch is intentionally kept separate from main until device validation.
 
 on:
   push:

@@ -1,0 +1,53 @@
+name: iPhone18,3 24A437 candidate build
+
+on:
+  push:
+    branches:
+      - candidate/iphone18-3-24a437
+    paths:
+      - "Cyanide/terminus/**"
+      - "Cyanide/kexploit/terminus_backend.m"
+      - "tools/terminus/device_profiles/iphone18,3-24a437.json"
+      - ".github/workflows/iphone18-3-24a437-candidate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@v4
+
+      - name: Verify exact carrier templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/expected.txt <<'EOF'
+          de8938698eaa106637d8082fb6c2e120b5ebad855eec26caf56160d721c0eb7c  Cyanide/terminus/resources/read_s10_template.hwx
+          e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280  Cyanide/terminus/resources/write_max_template.hwx
+          8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636  Cyanide/terminus/resources/write_exact6_template.hwx
+          28d98dcf58375515988aa6e2bc721af5a4713a29507e1abfa4ad4bdb532ad2fd  Cyanide/terminus/resources/zero_s10_template.hwx
+          EOF
+          shasum -a 256 -c /tmp/expected.txt
+
+      - name: Build unsigned arm64e IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          chmod +x ./build.sh ./scripts/build.sh
+          ./build.sh
+          test -f build/Cyanide.ipa
+          ls -lh build/Cyanide.ipa
+
+      - name: Upload candidate IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyanide-iphone18-3-24a437-candidate
+          path: build/Cyanide.ipa
+          if-no-files-found: error
+          retention-days: 14

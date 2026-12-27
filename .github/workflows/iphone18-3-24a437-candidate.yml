@@ -16,9 +16,8 @@ permissions:
   contents: read
 
 jobs:
-  verify-and-build:
-    runs-on: macos-26
-    timeout-minutes: 45
+  verify-templates:
+    runs-on: ubuntu-latest
     steps:
       - name: Check out candidate
         uses: actions/checkout@v4
@@ -33,7 +32,15 @@ jobs:
           8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636  Cyanide/terminus/resources/write_exact6_template.hwx
           28d98dcf58375515988aa6e2bc721af5a4713a29507e1abfa4ad4bdb532ad2fd  Cyanide/terminus/resources/zero_s10_template.hwx
           EOF
-          shasum -a 256 -c /tmp/expected.txt
+          sha256sum -c /tmp/expected.txt
+
+  build-ipa:
+    needs: verify-templates
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@v4
 
       - name: Build unsigned arm64e IPA
         shell: bash

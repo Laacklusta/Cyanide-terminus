@@ -2520,6 +2520,12 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         result.loaded && result.programHandle != 0 &&
         result.numInputs == 8 && result.numOutputs == 1 && !result.loadError;
     BOOL completed = h12Completed || [self acceptsCompletedModelLoad:result];
+    // Passive diagnostics only: a completed ANE load is not proof that the
+    // requested operation occurred. Keep the existing acceptance gate intact.
+    [self emit:[NSString stringWithFormat:
+        @"ZERO64_LOAD_DIAGNOSTIC loaded=%d handle=%llu inputs=%u outputs=%u exception=%d load_error=%@ completed_candidate=%d",
+        result.loaded, result.programHandle, result.numInputs, result.numOutputs,
+        result.exceptionRaised, result.errorChain ?: @"none", completed]];
     if (!completed &&
         ![self expectedFailResult:result op:@"zero64" error:error]) return NO;
     if (loadResult) *loadResult = result;

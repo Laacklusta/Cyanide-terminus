@@ -142,6 +142,11 @@
       "size": 65536
     }
   ],
-  "templates_validated": false,
-  "validation_notes": "Exact-build candidate integrated for on-device testing. RC Finder report is advisory: proc_name corrected to p_comm (0x55c); proc_task and task_shared_region_slide remain inherited/provisional. Do not mark supported until the on-device probe passes."
+  "templates_validated": true,
+  "validation_notes": "Exact-build candidate integrated for on-device testing. RC Finder report is advisory: proc_name corrected to p_comm (0x55c); proc_task and task_shared_region_slide remain inherited/provisional. Do not mark supported until the on-device probe passes.",
+  "template_validation": {
+    "date": "2026-12-27",
+    "workflow": "52184485684",
+    "result": "all four carrier SHA-256 checks passed"
+  }
 }

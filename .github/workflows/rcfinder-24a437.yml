@@ -24,10 +24,16 @@ jobs:
           python-version: '3.x'
 
       - name: Install ipsw tooling
-        uses: actions/setup-go@v5
-        with:
-          go-version: stable
-      - run: go install github.com/blacktop/ipsw@latest
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(curl -fsSL https://api.github.com/repos/blacktop/ipsw/releases/latest | python -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
+          curl --fail --location --retry 3 \
+            "https://github.com/blacktop/ipsw/releases/latest/download/ipsw_${VERSION}_linux_x86_64.tar.gz" \
+            -o /tmp/ipsw.tar.gz
+          tar -xzf /tmp/ipsw.tar.gz -C /tmp
+          sudo install /tmp/ipsw /usr/local/bin/ipsw
+          ipsw version
 
       - name: Download and verify target kernelcache
         shell: bash
